@@ -58,12 +58,16 @@ jobs:
       - name: Run Turborepo Tests
         run: npm run test
 
+      - name: List coverage files
+        run: find packages -name cobertura-coverage.xml
+
       - name: Upload Coverage Artifact
         uses: actions/upload-artifact@v4
         with:
           name: coverage-reports
           # actions/upload-artifact glob pattern removes 'packages' root, see 'coverage-reports' below
           path: ./packages/**/coverage/cobertura-coverage.xml
+          if-no-files-found: error
 
   codecov:
     name: Upload Coverage to Codecov
