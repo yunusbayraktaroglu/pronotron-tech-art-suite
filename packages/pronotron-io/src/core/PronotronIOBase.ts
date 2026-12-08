@@ -1,9 +1,9 @@
 import { NativeControlTable, IDPool } from "@pronotron/utils";
-import { 
-	type PronotronIONodeRef,
-	type PronotronIONodeID,
-	type IONodeOptions,
-	type FastForwardOptions
+import type { 
+	PronotronIONodeRef,
+	PronotronIONodeID,
+	IONodeOptions,
+	FastForwardOptions
 } from "../../types/global";
 
 /**

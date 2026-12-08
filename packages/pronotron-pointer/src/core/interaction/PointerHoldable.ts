@@ -233,7 +233,7 @@ export class PointerHoldable extends PointerBase<"hold" | "holdend">
 			holdTarget: event.target as HTMLElement
 		};
 		
-		this._dispatchCustomEvent( "hold", holdEvent )
+		this._dispatchCustomEvent( "hold", holdEvent );
 
 		this._holdedElement = event.target as HTMLElement;
 	}

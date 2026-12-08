@@ -1,4 +1,4 @@
-import { PronotronAnimator, PronotronClock, Vector2 } from '@pronotron/utils';
+import { PronotronAnimator, PronotronClock } from '@pronotron/utils';
 
 import { type TapEventDetail, PointerBase, PointerState } from '../../src/core/interaction/PointerBase';
 

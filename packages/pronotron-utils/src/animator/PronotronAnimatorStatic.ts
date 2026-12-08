@@ -1,4 +1,4 @@
-import { PronotronClock } from "../clock/PronotronClock";
+import type { PronotronClock } from "../clock/PronotronClock";
 import { NativeControlTable } from "../native-control-table/NativeControlTable";
 import { IDPool } from "../utils/IDPool";
 
@@ -228,7 +228,7 @@ export class PronotronAnimator
 	 * Stores references to animation option objects for callback access.
 	 * @internal
 	 */
-	private _animationReferences: AnimationOption[] = [];
+	private _animationReferences: ( AnimationOption | undefined )[] = [];
 
 	/**
 	 * Shared time source.
@@ -316,7 +316,8 @@ export class PronotronAnimator
 
 		if ( animationInternalID !== undefined ){
 
-			const animationReference = this._animationReferences[ animationInternalID ];
+			// The reference was just looked up through the client-ID map, so it can't be undefined.
+			const animationReference = this._animationReferences[ animationInternalID ]!;
 
 			// Unregister BEFORE running user code: 
 			// onEnd may legally add() the same ID again (repeat / chain).
@@ -352,7 +353,7 @@ export class PronotronAnimator
 
 			const internalID = table[ offset + AnimationData.ID ];
 			const duration = table[ offset + AnimationData.DURATION ];
-			const animationReference = this._animationReferences[ internalID ];
+			const animationReference = this._animationReferences[ internalID ]!;
 
 			// Change status for the beginning
 			if ( table[ offset + AnimationData.STATUS ] === AnimationStatus.PENDING ){
@@ -422,11 +423,11 @@ export class PronotronAnimator
 	 */
 	private _removeAnimationByInternalID( animationInternalID: AnimationInternalID ): void
 	{
-		const animationID = this._animationReferences[ animationInternalID ].id;
+		const animationID = this._animationReferences[ animationInternalID ]!.id;
 
 		this._controlTable.remove( animationID );
 		this._animationClientIDtoInternalID.delete( animationID );
 		this._animationInternalIDsPool.release( animationInternalID );
-		this._animationReferences[ animationInternalID ] = undefined as any;
+		this._animationReferences[ animationInternalID ] = undefined;
 	}
 }

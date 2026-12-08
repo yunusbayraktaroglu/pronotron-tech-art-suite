@@ -1,4 +1,4 @@
-import { PronotronClock } from "../clock/PronotronClock";
+import type { PronotronClock } from "../clock/PronotronClock";
 import { NativeControlTable } from "../native-control-table/NativeControlTable";
 import { IDPool } from "../utils/IDPool";
 
@@ -178,7 +178,7 @@ export class PronotronAnimator
 	 * Stores references to animation option objects for callback access.
 	 * @internal
 	 */
-	private _animationReferences: AnimationOption[] = [];
+	private _animationReferences: ( AnimationOption | undefined )[] = [];
 
 	/**
 	 * Shared time source.
@@ -270,7 +270,8 @@ export class PronotronAnimator
 
 		if ( animationInternalID !== undefined ){
 
-			const animationReference = this._animationReferences[ animationInternalID ];
+			// The reference was just looked up through the client-ID map, so it can't be undefined.
+			const animationReference = this._animationReferences[ animationInternalID ]!;
 
 			// Unregister BEFORE running user code: onEnd may legally add() the same ID again (repeat / chain).
 			this._unregister( animationInternalID );
@@ -417,8 +418,10 @@ export class PronotronAnimator
 	 */
 	private _unregister( animationInternalID: AnimationInternalID ): void
 	{
-		this._animationClientIDtoInternalID.delete( this._animationReferences[ animationInternalID ].id );
-		this._animationReferences[ animationInternalID ] = undefined as any;
+		const { id } = this._animationReferences[ animationInternalID ]!;
+
+		this._animationClientIDtoInternalID.delete( id );
+		this._animationReferences[ animationInternalID ] = undefined;
 
 		if ( this._isTicking ){
 			this._pendingRemovals.push( animationInternalID );

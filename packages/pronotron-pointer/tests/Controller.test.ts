@@ -1,5 +1,6 @@
-import { type BaseSettings, PointerState, PointerBase } from '../src/core/interaction/PointerBase';
-import { type HoldableSettings, PointerHoldable,  } from '../src/core/interaction/PointerHoldable';
+import type { PointerBase } from '../src/core/interaction/PointerBase';
+import { type BaseSettings, PointerState } from '../src/core/interaction/PointerBase';
+import type { PointerHoldable } from '../src/core/interaction/PointerHoldable';
 import { ModelController } from '../src/core/model/ModelController';
 
 // Mock the entire module for PointerBase
@@ -31,7 +32,7 @@ const createMockModel = () => ( {
 	_onPointerEnd: jest.fn(),
 	_updatePointer: jest.fn(),
 	// Properties
-	pointerTarget: null,
+	pointerTarget: null as HTMLElement | null,
 	_currentState: PointerState.IDLE,
 	_canInteract: true,
 	_pointerStart: { x: 10, y: 20, set: jest.fn() },
@@ -104,7 +105,7 @@ describe( 'ModelController Test Suite', () => {
 
 			// Dirty the model first. The old test asserted values that were already the defaults
 			mockModel._currentState = PointerState.MOVING;
-			mockModel.pointerTarget = document.createElement( 'div' ) as any;
+			mockModel.pointerTarget = document.createElement( 'div' );
 
 			controller.startEvents();
 			controller.stopEvents();

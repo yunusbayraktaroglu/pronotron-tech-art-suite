@@ -1,5 +1,6 @@
-import { type BaseSettings, PointerState, PointerBase } from '../../src/core/interaction/PointerBase';
-import { type HoldableSettings, PointerHoldable } from '../../src/core/interaction/PointerHoldable';
+import type { PointerBase } from '../../src/core/interaction/PointerBase';
+import { PointerState } from '../../src/core/interaction/PointerBase';
+import type { PointerHoldable } from '../../src/core/interaction/PointerHoldable';
 import { MouseController } from '../../src/core/input/Mouse';
 
 // Mock the entire module for PointerBase

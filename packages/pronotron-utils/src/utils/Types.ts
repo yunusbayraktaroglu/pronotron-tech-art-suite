@@ -44,7 +44,7 @@ export type BinaryBoolean = 1 | 0;
  *   type U = { a: number } | { b: string };
  *   KeysOfUnion<U> → "a" | "b"
  */
-export type KeysOfUnion<U> = U extends any ? keyof U : never;
+export type KeysOfUnion<U> = U extends unknown ? keyof U : never;
 
 /**
  * Merges all properties from a union of object types into one
@@ -55,7 +55,7 @@ export type KeysOfUnion<U> = U extends any ? keyof U : never;
  *   MergedProps<U> → { a: number; b: string }
  */
 export type MergedProps<U> = {
-  [ K in KeysOfUnion<U> ]: Extract<U, Record<K, any>> extends Record<K, infer P> ? P : never;
+	[ K in KeysOfUnion<U> ]: Extract<U, Record<K, unknown>> extends Record<K, infer P> ? P : never;
 };
 
 /**
@@ -72,6 +72,6 @@ export type MergedProps<U> = {
  *     | { a: number; b?: string }
  *     | { b: string; a?: number }
  */
-export type RequireAtLeastOneFromUnion<U extends object> = U extends any 
+export type RequireAtLeastOneFromUnion<U extends object> = U extends unknown 
   ? ( U & Partial<Pick<MergedProps<U>, Exclude<KeysOfUnion<U>, keyof U>>> ) 
   : never;

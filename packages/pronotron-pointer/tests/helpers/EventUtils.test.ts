@@ -1,4 +1,6 @@
 import { EventUtils } from '../../src/core/helpers/EventUtils';
+import type { TapEventDetail } from '../../src/core/interaction/PointerBase';
+import type { ReleaseEventDetail } from '../../src/core/interaction/PointerHoldable';
 
 /**
  * A minimal, concrete implementation of the **abstract** EventUtils class
@@ -141,8 +143,8 @@ describe( 'EventUtils Test Suite', () => {
 
 		it( 'should dispatch a CustomEvent with the correct name and detail', () => {
 
-			const detailPayload = {
-				foo: 'bar',
+			const detailPayload: TapEventDetail = {
+				tapTarget: document.createElement( 'div' ),
 				position: { x: 100, y: 200 },
 			};
 
@@ -158,16 +160,16 @@ describe( 'EventUtils Test Suite', () => {
 			expect( dispatchedEvent ).toBeInstanceOf( CustomEvent );
 			expect( dispatchedEvent.type ).toBe( 'custom-event:1' );
 			expect( dispatchedEvent.detail ).toBe( detailPayload ); // Check reference
-			expect( dispatchedEvent.detail ).toEqual( {
-				foo: 'bar',
-				position: { x: 100, y: 200 },
-			} );
 
 		} );
 
-		it( 'should handle an empty detail object', () => {
+		it( 'should pass a different payload shape through under another event name', () => {
 
-			const detailPayload = {};
+			const detailPayload: ReleaseEventDetail = {
+				position: { x: 1, y: 2 },
+				holdTarget: document.createElement( 'button' ),
+				releaseTarget: document.createElement( 'div' ),
+			};
 
 			controller._dispatchCustomEvent( 'custom-event:2', detailPayload );
 
@@ -176,8 +178,7 @@ describe( 'EventUtils Test Suite', () => {
 
 			expect( dispatchedEvent.type ).toBe( 'custom-event:2' );
 			expect( dispatchedEvent.detail ).toBe( detailPayload );
-			expect( dispatchedEvent.detail ).toEqual( {} );
-			
+
 		} );
 
 	} );

@@ -1,6 +1,6 @@
 import { PointerState } from "../interaction/PointerBase";
 import type { PointerBase, BaseSettings } from "../interaction/PointerBase";
-import type { PointerHoldable, HoldableSettings } from "../interaction/PointerHoldable"
+import type { PointerHoldable, HoldableSettings } from "../interaction/PointerHoldable";
 
 /**
  * Common methods between models
