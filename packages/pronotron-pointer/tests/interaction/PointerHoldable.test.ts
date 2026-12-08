@@ -1,4 +1,4 @@
-import { PronotronAnimator, PronotronClock, Vector2 } from '@pronotron/utils';
+import { PronotronAnimator, PronotronClock } from '@pronotron/utils';
 
 jest.mock( '@pronotron/utils', () => {
 	// Keep Vector2 as it is
@@ -23,7 +23,7 @@ describe( 'PointerHoldable Test Suite', () => {
 	let pointerHoldable: PointerHoldable;
 	
 	// We will test isInteractable with PointerBase tests
-	const isInteractable: jest.Mock = jest.fn().mockImplementation( ( target: HTMLElement ) => false );
+	const isInteractable: jest.Mock = jest.fn().mockImplementation( () => false );
 
 	const isHoldable: jest.Mock = jest.fn().mockImplementation( ( target: HTMLElement ) => target.tagName === 'BUTTON' );
 	const holdableElement = document.createElement( 'button' );

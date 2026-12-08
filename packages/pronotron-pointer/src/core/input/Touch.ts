@@ -63,7 +63,7 @@ export class TouchController extends ModelController
 	 *
 	 * @internal
 	 */
-	protected _onPointerStart = ( event: TouchEvent ): void =>
+	_onPointerStart = ( event: TouchEvent ): void =>
 	{
 		this._model._addEventListeners(
 			[ "touchmove", this._onPointerMove ],
@@ -83,7 +83,7 @@ export class TouchController extends ModelController
 	 *
 	 * @internal
 	 */
-	protected _onPointerEnd = ( event: TouchEvent ): void =>
+	_onPointerEnd = ( event: TouchEvent ): void =>
 	{
 		this._model._removeEventListeners(
 			[ "touchmove", this._onPointerMove ],
@@ -100,7 +100,7 @@ export class TouchController extends ModelController
 	 *
 	 * @internal
 	 */
-	protected _onPointerMove = ( event: TouchEvent ): void =>
+	_onPointerMove = ( event: TouchEvent ): void =>
 	{
 		const { x, y } = this._getPointerPosition( event );
 

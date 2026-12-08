@@ -1,6 +1,5 @@
-import { IOVerticalOptions, PronotronIOVerticalObserver } from "../src/core/PronotronIOVertical";
-import { IONodeStrideIndex, IONodePosition, FastForwardStrategy } from "../src/core/PronotronIOBase";
-import type { IODispatchOptions, IONodeOptions } from "../types/global";
+import { type IOVerticalOptions, PronotronIOVerticalObserver } from "../src/core/PronotronIOVertical";
+import { IONodePosition } from "../src/core/PronotronIOBase";
 
 type PossibleEvents = Required<Omit<IOVerticalOptions[ "dispatch" ], "onFastForward">>;
 
@@ -214,7 +213,7 @@ describe( "PronotronIOVerticalObserver (behavior)", () => {
 			const ref = {} as HTMLElement;
 
 			// Add node in negative area
-			const NODE_ID = io.addNode( { 
+			const _NODE_ID = io.addNode( { 
 				ref, 
 				dispatch: fullDispatch,
 				getBounds: () => ( { start: 900, end: 990 } ), 
@@ -249,7 +248,7 @@ describe( "PronotronIOVerticalObserver (behavior)", () => {
 			const ref = {} as HTMLElement;
 
 			// Add node in viewport
-			const NODE_ID = io.addNode( { 
+			const _NODE_ID = io.addNode( { 
 				ref, 
 				dispatch: fullDispatch,
 				getBounds: () => ( { start: 1100, end: 1200 } ), 
@@ -281,7 +280,7 @@ describe( "PronotronIOVerticalObserver (behavior)", () => {
 			const ref = {} as HTMLElement;
 
 			// Add node in positive area
-			const NODE_ID = io.addNode( { 
+			const _NODE_ID = io.addNode( { 
 				ref, 
 				dispatch: fullDispatch,
 				getBounds: () => ( { start: 2100, end: 2200 } ), 
@@ -316,7 +315,7 @@ describe( "PronotronIOVerticalObserver (behavior)", () => {
 			const ref = {} as HTMLElement;
 
 			// Add node in viewport
-			const NODE_ID = io.addNode( { 
+			const _NODE_ID = io.addNode( { 
 				ref, 
 				dispatch: fullDispatch,
 				getBounds: () => ( { start: 1100, end: 1200 } ), 
@@ -453,7 +452,7 @@ describe( "PronotronIOVerticalObserver (behavior)", () => {
 			const onInViewport = jest.fn();
 			const onScrollProgress = jest.fn();
 
-			const NODE_ID = io.addNode( { 
+			const _NODE_ID = io.addNode( { 
 				ref, 
 				getBounds: () => ( { start: nodeStartPosition, end: nodeEndPosition } ), 
 				dispatch: { 

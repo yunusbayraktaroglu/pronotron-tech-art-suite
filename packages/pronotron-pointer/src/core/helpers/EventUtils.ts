@@ -1,5 +1,5 @@
-import { TapEventDetail } from "../interaction/PointerBase";
-import { HoldEventDetail, ReleaseEventDetail } from "../interaction/PointerHoldable";
+import type { TapEventDetail } from "../interaction/PointerBase";
+import type { HoldEventDetail, ReleaseEventDetail } from "../interaction/PointerHoldable";
 
 type CustomEventDetail = TapEventDetail | HoldEventDetail | ReleaseEventDetail;
 
@@ -18,9 +18,9 @@ export abstract class EventUtils<TEvent extends string>
 	 */
 	_addEventListeners<E extends Event>( ...events: [ keyof GlobalEventHandlersEventMap, ( event: E ) => void, AddEventListenerOptions? ][] ): void 
 	{
-		events.forEach(([ eventKey, listener, options ]) => {
+		events.forEach( ( [ eventKey, listener, options ] ) => {
 			this._target.addEventListener( eventKey, listener as EventListener, options ?? { passive: false } );
-		});
+		} );
 	}
 
 	/**
@@ -31,9 +31,9 @@ export abstract class EventUtils<TEvent extends string>
 	 */
 	_removeEventListeners<E extends Event>( ...events: [ keyof GlobalEventHandlersEventMap, ( event: E ) => void ][] ): void 
 	{
-		events.forEach(([ eventKey, listener ]) => {
+		events.forEach( ( [ eventKey, listener ] ) => {
 			this._target.removeEventListener( eventKey, listener as EventListener );
-		});
+		} );
 	}
 
 	/**

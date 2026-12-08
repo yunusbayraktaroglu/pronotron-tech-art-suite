@@ -1,4 +1,3 @@
-// PronotronClock.test.ts
 import { PronotronClock } from "../src/clock/PronotronClock"; // adjust path if needed
 
 describe( "PronotronClock", () => {

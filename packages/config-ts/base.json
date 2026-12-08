@@ -1,21 +1,21 @@
 {
 	"$schema": "https://json.schemastore.org/tsconfig",
 	"compilerOptions": {
-		"composite": false,
-		"declaration": true,
-		"declarationMap": true,
-		"esModuleInterop": true,
-		"forceConsistentCasingInFileNames": true,
-		"inlineSources": false,
+		"strict": true,
+		"noEmit": true,
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"target": "ES2020",
+		"lib": [
+			"ES2020",
+			"DOM"
+		],
+		"types": [],
 		"isolatedModules": true,
-		"moduleResolution": "NodeNext",
-		"noUnusedLocals": false,
-		"noUnusedParameters": false,
-		"preserveWatchOutput": true,
+		"verbatimModuleSyntax": true,
+		"noImplicitOverride": true,
+		"noFallthroughCasesInSwitch": true,
 		"skipLibCheck": true,
-		"strict": true
-	},
-	"exclude": [
-		"node_modules"
-	]
+		"esModuleInterop": true
+	}
 }

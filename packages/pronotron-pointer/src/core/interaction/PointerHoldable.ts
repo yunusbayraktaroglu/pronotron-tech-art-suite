@@ -1,4 +1,5 @@
-import { PointerBase, PointerBaseDependencies, PointerState, type BaseSettings } from "./PointerBase";
+import { PointerBase, PointerState } from "./PointerBase";
+import type { PointerBaseDependencies, BaseSettings } from "./PointerBase";
 
 /**
  * Details about a pointer hold event.
@@ -97,7 +98,7 @@ export class PointerHoldable extends PointerBase<"hold" | "holdend">
 	 * @param settings 
 	 * @internal
 	 */
-	_updateSettings( settings: HoldableSettings )
+	override _updateSettings( settings: HoldableSettings )
 	{
 		super._updateSettings( settings );
 		this._holdThreshold = settings.holdThreshold;
@@ -114,7 +115,7 @@ export class PointerHoldable extends PointerBase<"hold" | "holdend">
 	 * @param event Current event object
 	 * @internal
 	 */
-	_onPointerStart( event: Event ): void
+	override _onPointerStart( event: Event ): void
 	{
 		/**
 		 * @todo
@@ -153,7 +154,7 @@ export class PointerHoldable extends PointerBase<"hold" | "holdend">
 	 * @param event Current event object
 	 * @internal
 	 */
-	_onPointerMove( event: Event ): void
+	override _onPointerMove( event: Event ): void
 	{
 		if ( this._currentState === PointerState.HOLD_DRAGGING || this._currentState === PointerState.HOLDING ){
 			
@@ -190,7 +191,7 @@ export class PointerHoldable extends PointerBase<"hold" | "holdend">
 	 * @param event Current event object
 	 * @internal
 	 */
-	_onPointerEnd( event: Event ): void
+	override _onPointerEnd( event: Event ): void
 	{
 		this._canHold = false;
 
@@ -232,7 +233,7 @@ export class PointerHoldable extends PointerBase<"hold" | "holdend">
 			holdTarget: event.target as HTMLElement
 		};
 		
-		this._dispatchCustomEvent( "hold", holdEvent )
+		this._dispatchCustomEvent( "hold", holdEvent );
 
 		this._holdedElement = event.target as HTMLElement;
 	}

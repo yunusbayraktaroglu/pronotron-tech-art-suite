@@ -1,6 +1,6 @@
 {
 	"name": "@pronotron/io",
-	"version": "1.0.3",
+	"version": "1.0.4",
 	"description": "Reliable viewport tracking without missed targets, unlike the default IntersectionObserver API.",
 	"author": "Yunus Bayraktaroglu <yunus.bayraktaroglu@gmail.com>",
 	"main": "./dist/index.js",
@@ -27,12 +27,14 @@
 	],
 	"scripts": {
 		"test": "jest",
+		"test:coverage": "jest --coverage",
 		"test:watch": "jest --watch",
 		"dev": "tsup --watch",
 		"build": "tsup --minify terser",
-		"lint": "eslint .",
+		"lint": "eslint . --max-warnings 0",
 		"lint:fix": "eslint . --max-warnings 0 --fix",
-		"clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist && rm -rf coverage"
+		"clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist && rm -rf coverage",
+		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
 		"@pronotron/config-jest": "*",
@@ -41,6 +43,6 @@
 		"@pronotron/config-ts": "*"
 	},
 	"dependencies": {
-		"@pronotron/utils": "1.1.0"
+		"@pronotron/utils": "1.1.1"
 	}
 }

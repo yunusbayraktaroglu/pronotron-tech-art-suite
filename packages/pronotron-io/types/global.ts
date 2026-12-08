@@ -27,7 +27,7 @@ export type GlobalBasicEvents = "onEnter" | "onExit";
  * 	}
  * };
  */
-export type IODispatchFunction<TEvents extends string> = Record<TEvents | GlobalBasicEvents, ( () => void ) | ({
+export type IODispatchFunction<TEvents extends string> = Record<TEvents | GlobalBasicEvents, ( () => void ) | ( {
 	/**
      * The callback function to be executed when the event boundary is crossed.
      */
@@ -36,7 +36,7 @@ export type IODispatchFunction<TEvents extends string> = Record<TEvents | Global
      * The maximum number of times this event handler is allowed to execute.
      */
 	limit: number;
-})>;
+} )>;
 
 export type IOEventsDispatch<TEvents extends string> = IODispatchFunction<TEvents> & {
     /**

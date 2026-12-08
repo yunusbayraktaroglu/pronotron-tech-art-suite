@@ -1,5 +1,6 @@
-import { PointerState, PointerBase, BaseSettings } from '../src/core/interaction/PointerBase';
-import { PointerHoldable, HoldableSettings } from '../src/core/interaction/PointerHoldable';
+import type { PointerBase } from '../src/core/interaction/PointerBase';
+import { type BaseSettings, PointerState } from '../src/core/interaction/PointerBase';
+import type { PointerHoldable } from '../src/core/interaction/PointerHoldable';
 import { ModelController } from '../src/core/model/ModelController';
 
 // Mock the entire module for PointerBase
@@ -31,7 +32,7 @@ const createMockModel = () => ( {
 	_onPointerEnd: jest.fn(),
 	_updatePointer: jest.fn(),
 	// Properties
-	pointerTarget: null,
+	pointerTarget: null as HTMLElement | null,
 	_currentState: PointerState.IDLE,
 	_canInteract: true,
 	_pointerStart: { x: 10, y: 20, set: jest.fn() },
@@ -74,16 +75,14 @@ describe( 'ModelController Test Suite', () => {
 
 	describe( 'Initialization and State Check', () => {
 
-		it( 'should initialize in "IDLE" state', () => {
+		it( 'startEvents() registers listeners once and leaves the model in "IDLE"', () => {
 
-			expect( controller._isRunning ).toBe( false );
+			expect( controller.startEvents() ).toBe( true );
 
-			controller.startEvents();
+			expect( controller._startEvents ).toHaveBeenCalledTimes( 1 );
+			expect( mockModel.pointerTarget ).toBe( null );
+			expect( controller.getState() ).toBe( 'IDLE' );
 
-			expect( controller._model.pointerTarget ).toBe( null );
-			expect( controller._model._currentState ).toBe( PointerState.IDLE );
-			expect( controller._isRunning ).toBe( true );
-			
 		} );
 
 		it( 'should warn and return false if startEvents() is called twice', () => {
@@ -91,39 +90,44 @@ describe( 'ModelController Test Suite', () => {
 			// Spy on console.warn to ensure it's called
 			const consoleWarnSpy = jest.spyOn( console, 'warn' ).mockImplementation( () => {} );
 
-			// --- First call (the "happy path") ---
-			const firstCallResult = controller.startEvents();
-			expect( firstCallResult ).toBe( true );
-			expect( controller._isRunning ).toBe( true );
+			expect( controller.startEvents() ).toBe( true );
+			expect( controller.startEvents() ).toBe( false );
 
-			// --- Second call (the test for the uncovered lines) ---
-			const secondCallResult = controller.startEvents();
-
-			// Check that it returned false (Line 232)
-			expect( secondCallResult ).toBe( false );
-
-			// Check that console.warn was called (Line 231)
+			// The second call must not attach listeners again
+			expect( controller._startEvents ).toHaveBeenCalledTimes( 1 );
 			expect( consoleWarnSpy ).toHaveBeenCalledWith( "PronotronPointer: Already started." );
 
-			// Clean up the spy
 			consoleWarnSpy.mockRestore();
 
 		} );
 
-		it( 'stopEvents() should the reset state', () => {
+		it( 'stopEvents() resets the model state', () => {
 
+			// Dirty the model first. The old test asserted values that were already the defaults
+			mockModel._currentState = PointerState.MOVING;
+			mockModel.pointerTarget = document.createElement( 'div' );
+
+			controller.startEvents();
 			controller.stopEvents();
 
-			expect( controller._isRunning ).toBe( false );
-			expect( controller._model._currentState ).toBe( PointerState.IDLE );
-			expect( controller._model.pointerTarget ).toBe( null );
-			
+			expect( controller._stopEvents ).toHaveBeenCalledTimes( 1 );
+			expect( controller.getState() ).toBe( 'IDLE' );
+			expect( mockModel.pointerTarget ).toBe( null );
+
 		} );
-	} );
 
-	it( 'should store the model on construction', () => {
+		it( 'startEvents() works again after stopEvents()', () => {
 
-		expect( controller._model ).toBe( mockModel );
+			const consoleWarnSpy = jest.spyOn( console, 'warn' ).mockImplementation( () => {} );
+
+			expect( controller.startEvents() ).toBe( true );
+			controller.stopEvents();
+			expect( controller.startEvents() ).toBe( true );
+
+			expect( consoleWarnSpy ).not.toHaveBeenCalled();
+			consoleWarnSpy.mockRestore();
+
+		} );
 
 	} );
 

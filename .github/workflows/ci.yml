@@ -56,7 +56,7 @@ jobs:
         run: npm install
 
       - name: Run Turborepo Tests
-        run: npm run test
+        run: npm run test:coverage
 
       - name: Upload Coverage Artifact
         uses: actions/upload-artifact@v4

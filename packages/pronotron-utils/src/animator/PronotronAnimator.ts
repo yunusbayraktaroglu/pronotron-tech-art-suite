@@ -1,4 +1,4 @@
-import { PronotronClock } from "../clock/PronotronClock";
+import type { PronotronClock } from "../clock/PronotronClock";
 import { NativeControlTable } from "../native-control-table/NativeControlTable";
 import { IDPool } from "../utils/IDPool";
 
@@ -138,6 +138,10 @@ export type AnimationOption = AnimationType & {
 /**
  * PronotronAnimator - Controls scheduling, updating, and lifecycle management of animations.
  * 
+ * Callbacks (onBegin / onRender / onEnd) may freely call add(), remove() and fastForward()
+ * on any animation, including themselves. Animations added from inside a callback start on the next tick().
+ * Removals requested during tick() are applied lazily, right after the tick loop.
+ * 
  * @example
  * ```ts
  * const clock = new PronotronClock();
@@ -174,7 +178,7 @@ export class PronotronAnimator
 	 * Stores references to animation option objects for callback access.
 	 * @internal
 	 */
-	private _animationReferences: AnimationOption[] = [];
+	private _animationReferences: ( AnimationOption | undefined )[] = [];
 
 	/**
 	 * Shared time source.
@@ -193,6 +197,19 @@ export class PronotronAnimator
 	 * @internal
 	 */
 	private _controlTable: NativeControlTable<AnimationData>;
+
+	/**
+	 * True while tick() is running user callbacks.
+	 * While true, removals are lazy: the slot stays in the table (so offsets stay valid) until the loop ends.
+	 * @internal
+	 */
+	private _isTicking = false;
+
+	/**
+	 * Internal IDs unregistered during tick(), physically removed from the table after the loop.
+	 * @internal
+	 */
+	private _pendingRemovals: AnimationInternalID[] = [];
 
 	/**
 	 * @param clock The global clock used for animation timing.
@@ -227,7 +244,7 @@ export class PronotronAnimator
 		const startTime = now + delay;
 		const endTime = startTime + duration;
 
-		this._controlTable.add( animationOption.id, {
+		this._controlTable.add( animationInternalID, {
 			[ AnimationData.ID ]: animationInternalID,
 			[ AnimationData.DURATION ]: duration,
 			[ AnimationData.STARTTIME ]: startTime,
@@ -245,7 +262,7 @@ export class PronotronAnimator
 	 * Removes an animation by its external ID.
 	 *
 	 * @param animationID The ID used when adding the animation.
-	 * @param forced If true, calls onEnd(forced = true) before removal.
+	 * @param forced If true, calls onEnd(forced = true) after removal.
 	 */
 	remove( animationID: AnimationClientID, forced = false ): void
 	{
@@ -253,8 +270,12 @@ export class PronotronAnimator
 
 		if ( animationInternalID !== undefined ){
 
-			this._animationReferences[ animationInternalID ].onEnd?.( forced );
-			this._removeAnimationByInternalID( animationInternalID );
+			// The reference was just looked up through the client-ID map, so it can't be undefined.
+			const animationReference = this._animationReferences[ animationInternalID ]!;
+
+			// Unregister BEFORE running user code: onEnd may legally add() the same ID again (repeat / chain).
+			this._unregister( animationInternalID );
+			animationReference.onEnd?.( forced );
 
 		} else {
 
@@ -266,55 +287,85 @@ export class PronotronAnimator
 	/**
 	 * Updates all active animations.
 	 * Should be called once per frame.
+	 * 
+	 * Callbacks may add() / remove() freely: removals are lazy (applied after the loop, so slot offsets never shift
+	 * mid-tick) and animations added during the tick sit beyond `slotCount`, so they start on the next tick.
 	 */
 	tick(): void
 	{
-		const { table, stride } = this._controlTable;
+		const { stride } = this._controlTable;
+		const slotCount = this._controlTable.usedSlots;
 		const { elapsedTime, elapsedPausedTime } = this._clock.getTime();
-		
-		for ( let i = 0; i < this._controlTable.usedSlots; i++ ){
-		
-			const offset = i * stride;
-			
-			const time = ( table[ offset + AnimationData.TIMESTYLE ] === AnimationTimeStyle.CONTINIOUS ) ? elapsedTime : elapsedPausedTime;
-			const startTime = table[ offset + AnimationData.STARTTIME ];
 
-			// Skip animations that haven't started yet (due to delay).
-			if ( time < startTime ) continue;
+		this._isTicking = true;
 
-			const internalID = table[ offset + AnimationData.ID ];
-			const duration = table[ offset + AnimationData.DURATION ];
-			const animationReference = this._animationReferences[ internalID ];
+		try {
 
-			// Change status for the beginning
-			if ( table[ offset + AnimationData.STATUS ] === AnimationStatus.PENDING ){
-				table[ offset + AnimationData.STATUS ] = AnimationStatus.RENDERING;
-				animationReference.onBegin?.();
+			for ( let i = 0; i < slotCount; i++ ){
+
+				// Re-read each iteration: add() inside a callback may have reallocated the table
+				const table = this._controlTable.table;
+				const offset = i * stride;
+
+				const internalID = table[ offset + AnimationData.ID ];
+				const animationReference = this._animationReferences[ internalID ];
+
+				// Unregistered earlier in this tick, waiting for lazy removal
+				if ( ! animationReference ) continue;
+
+				const time = ( table[ offset + AnimationData.TIMESTYLE ] === AnimationTimeStyle.CONTINIOUS ) ? elapsedTime : elapsedPausedTime;
+				const startTime = table[ offset + AnimationData.STARTTIME ];
+
+				// Skip animations that haven't started yet (due to delay).
+				if ( time < startTime ) continue;
+
+				// Change status for the beginning
+				if ( table[ offset + AnimationData.STATUS ] === AnimationStatus.PENDING ){
+
+					table[ offset + AnimationData.STATUS ] = AnimationStatus.RENDERING;
+					animationReference.onBegin?.();
+
+					// onBegin may have removed this animation
+					if ( this._animationReferences[ internalID ] !== animationReference ) continue;
+
+				}
+
+				/**
+				 * - Animation has onRender() function.
+				 * - If screen is unfocused, animation needs to be rendered last one time before removed.
+				 * 	So run before endtime control below.
+				 */
+				if ( this._controlTable.table[ offset + AnimationData.RENDERABLE ] ){
+
+					( animationReference as RenderableAnimation ).onRender( 
+						time, 
+						startTime, 
+						this._controlTable.table[ offset + AnimationData.DURATION ] 
+					);
+
+					// onRender may have removed this animation
+					if ( this._animationReferences[ internalID ] !== animationReference ) continue;
+
+				}
+
+				/**
+				 * Check if the animation is finished.
+				 */
+				if ( time > this._controlTable.table[ offset + AnimationData.ENDTIME ] ){
+
+					// Unregister BEFORE onEnd so it can safely add() the same ID again (repeat / chain)
+					this._unregister( internalID );
+					animationReference.onEnd?.( false );
+
+				}
 			}
 
-			/**
-			 * - Animation has onRender() function.
-			 * - If screen is unfocused, animation needs to be rendered last one time before removed.
-			 * 	So run before endtime control below.
-			 */
-			if ( table[ offset + AnimationData.RENDERABLE ] ){
-				// @ts-expect-error - onRender is defined if the animation is RENDERABLE
-				animationReference.onRender( time, startTime, duration );
-			}
+		} finally {
 
-			/**
-			 * Check if the animation is finished.
-			 */
-			if ( time > table[ offset + AnimationData.ENDTIME ] ){
-				
-				animationReference.onEnd?.( false );
-				this._removeAnimationByInternalID( internalID );
+			// Loop is over (or a callback threw): slot offsets no longer matter, apply lazy removals
+			this._isTicking = false;
+			this._flushRemovals();
 
-				// Re-examine this slot 
-				// It now holds the swapped-in element (swap-remove pattern in NativeControlTable)
-				i--;
-
-			}
 		}
 	}
 
@@ -336,10 +387,11 @@ export class PronotronAnimator
 			return;
 		}
 
-		const startTime = this._controlTable.getData( animationID, AnimationData.STARTTIME );
-		const endTime = this._controlTable.getData( animationID, AnimationData.ENDTIME );
+		const internalID = this._animationClientIDtoInternalID.get( animationID )!;
+		const startTime = this._controlTable.getData( internalID, AnimationData.STARTTIME );
+		const endTime = this._controlTable.getData( internalID, AnimationData.ENDTIME );
 
-		this._controlTable.modifyByID( animationID, {
+		this._controlTable.modifyByID( internalID, {
 			[ AnimationData.STARTTIME ]: startTime - seconds,
 			[ AnimationData.ENDTIME ]: endTime - seconds,
 		} );
@@ -351,23 +403,55 @@ export class PronotronAnimator
 	 */
 	has( animationID: AnimationClientID ): boolean
 	{
-		return this._controlTable.isExist( animationID );
+		return this._animationClientIDtoInternalID.has( animationID );
 	}
 
 	/**
-	 * Removes an animation by its internal numeric ID.
-	 * Used internally during ticking and forced removal.
+	 * Makes an animation invisible to the public API and to tick(), immediately.
+	 * Outside tick() the slot is removed right away; during tick() it is queued for {@link _flushRemovals}.
+	 *
+	 * The table is keyed by internal ID (unique until released), so a new animation with the same client ID
+	 * can be added while the old slot is still waiting for removal.
 	 *
 	 * @param animationInternalID The allocated numeric ID for the animation.
 	 * @internal
 	 */
-	private _removeAnimationByInternalID( animationInternalID: AnimationInternalID ): void
+	private _unregister( animationInternalID: AnimationInternalID ): void
 	{
-		const animationID = this._animationReferences[ animationInternalID ].id;
+		const { id } = this._animationReferences[ animationInternalID ]!;
 
-		this._controlTable.remove( animationID );
-		this._animationClientIDtoInternalID.delete( animationID );
+		this._animationClientIDtoInternalID.delete( id );
+		this._animationReferences[ animationInternalID ] = undefined;
+
+		if ( this._isTicking ){
+			this._pendingRemovals.push( animationInternalID );
+		} else {
+			this._removeSlot( animationInternalID );
+		}
+	}
+
+	/**
+	 * Physically removes slots queued during tick().
+	 * @internal
+	 */
+	private _flushRemovals(): void
+	{
+		const pending = this._pendingRemovals;
+
+		for ( let i = 0; i < pending.length; i++ ){
+			this._removeSlot( pending[ i ] );
+		}
+
+		pending.length = 0;
+	}
+
+	/**
+	 * Removes the table slot and recycles the internal ID. Never call while a tick loop is iterating.
+	 * @internal
+	 */
+	private _removeSlot( animationInternalID: AnimationInternalID ): void
+	{
+		this._controlTable.remove( animationInternalID );
 		this._animationInternalIDsPool.release( animationInternalID );
-		this._animationReferences[ animationInternalID ] = undefined as any;
 	}
 }

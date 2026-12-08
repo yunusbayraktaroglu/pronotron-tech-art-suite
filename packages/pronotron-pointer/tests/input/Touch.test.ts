@@ -1,5 +1,6 @@
-import { PointerState, PointerBase, BaseSettings } from '../../src/core/interaction/PointerBase';
-import { PointerHoldable, HoldableSettings } from '../../src/core/interaction/PointerHoldable';
+import type { PointerBase } from '../../src/core/interaction/PointerBase';
+import { PointerState } from '../../src/core/interaction/PointerBase';
+import type { PointerHoldable } from '../../src/core/interaction/PointerHoldable';
 import { TouchController } from '../../src/core/input/Touch';
 
 // Mock the entire module for PointerBase
@@ -115,33 +116,19 @@ describe( 'TouchController Test Suite', () => {
 
 	} );
 
-	describe( '_getPointerPosition', () => {
-
-		it( 'should get correct pointer position from a MouseEvent', () => {
-
-			const randomX = Math.random() * 500;
-			const randomY = Math.random() * 500;
-
-			const event = createMockTouchEvent( { clientX: randomX, clientY: randomY } );
-			const pos = controller._getPointerPosition( event );
-
-			expect( pos ).toEqual( { x: randomX, y: randomY } );
-
-		} );
-
-	} );
-
 	describe( '_onPointerStart', () => {
 
-		it( 'should handle _onPointerStart by adding listeners and delegating', () => {
+		it( 'should add listeners, record the initial touch position and delegate', () => {
 
-			const event = createMockTouchEvent();
+			const event = createMockTouchEvent( { clientX: 120, clientY: 340 } );
 			controller._onPointerStart( event );
 
 			expect( mockModel._addEventListeners ).toHaveBeenCalledWith(
 				[ 'touchmove', controller._onPointerMove ],
 				[ 'touchend', controller._onPointerEnd ],
 			);
+			// Touch has no pointerdown, so start is set manually from the first touch
+			expect( mockModel._pointerStart.set ).toHaveBeenCalledWith( 120, 340 );
 			expect( mockModel._onPointerStart ).toHaveBeenCalledWith( event );
 
 		} );

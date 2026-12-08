@@ -1,5 +1,5 @@
 import { PronotronIOEventDispatcher } from "./PronotronIOEventDispatcher";
-import { IONodeOptions } from "../../types/global";
+import type { IONodeOptions } from "../../types/global";
 
 type VerticalEvent = "onTopEnter" | "onTopExit" | "onBottomEnter" | "onBottomExit";
 export type IOVerticalOptions = IONodeOptions<VerticalEvent>;

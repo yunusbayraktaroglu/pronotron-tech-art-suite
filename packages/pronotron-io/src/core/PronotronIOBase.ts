@@ -1,5 +1,5 @@
 import { NativeControlTable, IDPool } from "@pronotron/utils";
-import { 
+import type { 
 	PronotronIONodeRef,
 	PronotronIONodeID,
 	IONodeOptions,

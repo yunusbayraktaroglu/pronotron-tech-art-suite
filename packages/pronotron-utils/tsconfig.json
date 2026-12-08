@@ -1,14 +1,14 @@
 {
-	"extends": "@pronotron/config-ts/js-library.json",
+	"extends": "@pronotron/config-ts/library.json",
 	"compilerOptions": {
-		"stripInternal": true
+		"types": [
+			"jest"
+		]
 	},
 	"include": [
-		"."
-	],
-	"exclude": [
-		"dist",
-		"build",
-		"node_modules"
+		"src",
+		"tests",
+		"types",
+		"*.config.ts"
 	]
 }
