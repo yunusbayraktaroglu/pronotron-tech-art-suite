@@ -1,9 +1,5 @@
-import { 
-	type PointerBaseDependencies, 
-	type BaseSettings,
-	PointerBase, 
-	PointerState
-} from "./PointerBase";
+import { PointerBase, PointerState } from "./PointerBase";
+import type { PointerBaseDependencies, BaseSettings } from "./PointerBase";
 
 /**
  * Details about a pointer hold event.

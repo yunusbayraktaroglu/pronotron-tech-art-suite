@@ -1,5 +1,5 @@
-import { type TapEventDetail } from "../interaction/PointerBase";
-import { type HoldEventDetail, type ReleaseEventDetail } from "../interaction/PointerHoldable";
+import type { TapEventDetail } from "../interaction/PointerBase";
+import type { HoldEventDetail, ReleaseEventDetail } from "../interaction/PointerHoldable";
 
 type CustomEventDetail = {} | TapEventDetail | HoldEventDetail | ReleaseEventDetail;
 

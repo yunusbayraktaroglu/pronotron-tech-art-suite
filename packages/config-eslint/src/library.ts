@@ -17,8 +17,11 @@ export const libraryConfig: Linter.Config[] = [
 
 			// Required by verbatimModuleSyntax; --fix rewrites to `import { type X }`
 			"@typescript-eslint/consistent-type-imports": [ "error", {
-				"fixStyle": "inline-type-imports"
+				"fixStyle": "separate-type-imports"
 			} ],
+
+			// `import { type X } from "m"` is NOT erased under verbatimModuleSyntax
+			"@typescript-eslint/no-import-type-side-effects": "error",
 
 			"@typescript-eslint/no-unused-vars": [ "warn", { "argsIgnorePattern": "^_" }],
 			"@typescript-eslint/no-var-requires": [ "off" ],

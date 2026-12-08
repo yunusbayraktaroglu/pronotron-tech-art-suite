@@ -1,5 +1,7 @@
 import { isTouchDevice } from "@pronotron/utils";
-import { type PointerBaseDependencies, PointerBase } from "../core/interaction/PointerBase";
+
+import type { PointerBaseDependencies } from "../core/interaction/PointerBase";
+import { PointerBase } from "../core/interaction/PointerBase";
 import { MouseController } from "../core/input/Mouse";
 import { TouchController } from "../core/input/Touch";
 

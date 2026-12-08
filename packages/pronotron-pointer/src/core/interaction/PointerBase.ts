@@ -1,4 +1,6 @@
-import { PronotronClock, PronotronAnimator, Vector2 } from "@pronotron/utils";
+import { Vector2 } from "@pronotron/utils";
+import type { PronotronClock, PronotronAnimator } from "@pronotron/utils";
+
 import { EventUtils } from "../helpers/EventUtils";
 
 /**
