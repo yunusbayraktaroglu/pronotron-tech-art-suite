@@ -1,0 +1,14 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"stripInternal": true,
+		"types": []
+	},
+	"include": [
+		"src",
+		"types"
+	],
+	"exclude": [
+		"tests"
+	]
+}

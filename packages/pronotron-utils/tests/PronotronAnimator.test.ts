@@ -1,4 +1,3 @@
-import { describe } from "node:test";
 import { PronotronAnimator } from "../src/animator/PronotronAnimator";
 import { PronotronClock } from "../src/clock/PronotronClock";
 
@@ -184,7 +183,7 @@ describe( "PronotronAnimator (unit)", () =>
 	 */
 	describe( 'Callback fire counts across N concurrent animations (Swap-Remove Integrity)', () => {
 
-		const testCases = [
+		const testCases: [ number, string, number ][] = [
 			[ 2,  'start', 0 ],
 			[ 2,  'end',   1 ],
 			[ 3,  'start', 0 ],

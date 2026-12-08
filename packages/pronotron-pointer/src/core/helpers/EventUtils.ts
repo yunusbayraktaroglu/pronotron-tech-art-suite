@@ -1,7 +1,7 @@
-import { TapEventDetail } from "../interaction/PointerBase";
-import { HoldEventDetail, ReleaseEventDetail } from "../interaction/PointerHoldable";
+import { type TapEventDetail } from "../interaction/PointerBase";
+import { type HoldEventDetail, type ReleaseEventDetail } from "../interaction/PointerHoldable";
 
-type CustomEventDetail = TapEventDetail | HoldEventDetail | ReleaseEventDetail;
+type CustomEventDetail = {} | TapEventDetail | HoldEventDetail | ReleaseEventDetail;
 
 /**
  * Helps to trigger {@link CustomEvent} with inferred event names.

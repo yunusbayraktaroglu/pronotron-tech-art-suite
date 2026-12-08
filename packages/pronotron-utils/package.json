@@ -22,12 +22,14 @@
 	"homepage": "https://yunusbayraktaroglu.github.io/pronotron-tech-art-suite/",
 	"scripts": {
 		"test": "jest",
+		"test:coverage": "jest --coverage",
 		"test:watch": "jest --watch",
 		"dev": "tsup --watch",
 		"build": "tsup --minify terser",
-		"lint": "eslint .",
+		"lint": "eslint . --max-warnings 0",
 		"lint:fix": "eslint . --max-warnings 0 --fix",
-		"clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist && rm -rf coverage"
+		"clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist && rm -rf coverage",
+		"typecheck": "tsc --noEmit"
 	},
 	"devDependencies": {
 		"@pronotron/config-jest": "*",

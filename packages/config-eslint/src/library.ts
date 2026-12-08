@@ -14,6 +14,12 @@ export const libraryConfig: Linter.Config[] = [
 		},
 		rules: {
 			"@typescript-eslint/no-use-before-define": "off",
+
+			// Required by verbatimModuleSyntax; --fix rewrites to `import { type X }`
+			"@typescript-eslint/consistent-type-imports": [ "error", {
+				"fixStyle": "inline-type-imports"
+			} ],
+
 			"@typescript-eslint/no-unused-vars": [ "warn", { "argsIgnorePattern": "^_" }],
 			"@typescript-eslint/no-var-requires": [ "off" ],
 			"@typescript-eslint/no-non-null-assertion": [ "off" ],

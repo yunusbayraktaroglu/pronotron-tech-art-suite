@@ -1,6 +1,6 @@
 import { PronotronAnimator, PronotronClock, Vector2 } from '@pronotron/utils';
 
-import { PointerBase, PointerState, TapEventDetail } from '../../src/core/interaction/PointerBase';
+import { type TapEventDetail, PointerBase, PointerState } from '../../src/core/interaction/PointerBase';
 
 const MockedAnimator = PronotronAnimator as jest.MockedClass<typeof PronotronAnimator>;
 MockedAnimator.prototype.add = jest.fn();

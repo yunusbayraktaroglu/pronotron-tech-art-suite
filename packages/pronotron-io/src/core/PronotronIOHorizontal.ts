@@ -1,5 +1,5 @@
 import { PronotronIOEventDispatcher } from "./PronotronIOEventDispatcher";
-import { IONodeOptions } from "../../types/global";
+import { type IONodeOptions } from "../../types/global";
 
 type HorizontalEvent = "onLeftEnter" | "onLeftExit" | "onRightEnter" | "onRightExit";
 export type IOHorizontalOptions = IONodeOptions<HorizontalEvent>;

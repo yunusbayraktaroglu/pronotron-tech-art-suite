@@ -1,4 +1,4 @@
-import { IOVerticalOptions, PronotronIOVerticalObserver } from "../src/core/PronotronIOVertical";
+import { type IOVerticalOptions, PronotronIOVerticalObserver } from "../src/core/PronotronIOVertical";
 import { IONodeStrideIndex, IONodePosition, FastForwardStrategy } from "../src/core/PronotronIOBase";
 import type { IODispatchOptions, IONodeOptions } from "../types/global";
 

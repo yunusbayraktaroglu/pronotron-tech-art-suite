@@ -1,8 +1,8 @@
 import type { Config } from 'jest';
 
-export const domConfig = {
-	testMatch: [ "**/tests/**/*.test.ts" ],
-	testEnvironment: "jsdom",
-	collectCoverage: true,
-	coverageReporters: [ 'text', 'cobertura' ],
+import { baseConfig } from './base';
+
+export const domConfig = { 
+	...baseConfig, 
+	testEnvironment: "jsdom"
 } as const satisfies Config;

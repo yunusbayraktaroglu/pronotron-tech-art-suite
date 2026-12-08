@@ -2,24 +2,16 @@
 	"name": "@pronotron/config-jest",
 	"version": "0.0.0",
 	"private": true,
-	"publishConfig": {
-		"access": "public"
-	},
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
 	"files": [
 		"dist/**"
 	],
 	"devDependencies": {
-		"@pronotron/config-tsup": "*",
-		"@pronotron/config-ts": "*",
-		"@types/jest": "^30.0.0",
-		"@jest/types": "^30.4.1",
 		"jest": "^30.4.1",
 		"jest-environment-jsdom": "^30.4.1",
-		"ts-jest": "^29.4.9",
-		"ts-node": "^10.9.2",
-		"next": "^16.2.6"
+		"@types/jest": "^30.0.0",
+		"ts-jest": "^29.4.9"
 	},
 	"scripts": {
 		"dev": "tsup index.ts --watch",

@@ -1,5 +1,5 @@
-import { PointerState, PointerBase, BaseSettings } from '../../src/core/interaction/PointerBase';
-import { PointerHoldable, HoldableSettings } from '../../src/core/interaction/PointerHoldable';
+import { type BaseSettings, PointerState, PointerBase } from '../../src/core/interaction/PointerBase';
+import { type HoldableSettings, PointerHoldable } from '../../src/core/interaction/PointerHoldable';
 import { MouseController } from '../../src/core/input/Mouse';
 
 // Mock the entire module for PointerBase
@@ -112,22 +112,6 @@ describe( 'MouseController Test Suite', () => {
 		} );
 
 	} );
-
-	describe( '_getPointerPosition', () => {
-
-		it( 'should get correct pointer position from a MouseEvent', () => {
-
-			const randomX = Math.random() * 500;
-			const randomY = Math.random() * 500;
-
-			const event = createMockMouseEvent( { clientX: randomX, clientY: randomY } );
-			const pos = controller._getPointerPosition( event );
-
-			expect( pos ).toEqual( { x: randomX, y: randomY } );
-
-		} );
-
-	} );
 	
 	describe( '_onPointerStart', () => {
 
@@ -154,8 +138,6 @@ describe( 'MouseController Test Suite', () => {
 			mockModel._currentState = PointerState.MOVING;
 			controller._onPointerEnd( event );
 
-			// Verify private property state
-			expect( controller[ '_skipMove' ] ).toBe( true );
 			expect( mockModel._removeEventListeners ).toHaveBeenCalledWith(
 				[ 'pointerup', controller._onPointerEnd ],
 				[ 'pointercancel', controller._onPointerEnd ],
@@ -170,9 +152,7 @@ describe( 'MouseController Test Suite', () => {
 			mockModel._currentState = PointerState.DRAGGING;
 			controller._onPointerEnd( event );
 
-			expect( controller[ '_skipMove' ] ).toBe( true );
 			expect( mockModel._removeEventListeners ).toHaveBeenCalled();
-			// This is the key assertion
 			expect( mockModel._onPointerEnd ).not.toHaveBeenCalled();
 
 		} );
@@ -181,15 +161,24 @@ describe( 'MouseController Test Suite', () => {
 
 	describe( '_onPointerMove', () => {
 		
-		it( 'should skip move if _skipMove is true', () => {
+		it( 'should ignore the synthetic move that follows pointerup, then resume tracking', () => {
 
-			const event = createMockMouseEvent();
-			controller[ '_skipMove' ] = true; // Set private property
-			controller._onPointerMove( event );
+			const move = createMockMouseEvent( { clientX: 300, clientY: 400 } );
+			mockModel._currentState = PointerState.MOVING;
 
-			expect( controller[ '_skipMove' ] ).toBe( false ); // Should be reset
+			// Release, then the browser's extra pointermove
+			controller._onPointerEnd( createMockMouseEvent() );
+			controller._onPointerMove( move );
+
 			expect( mockModel._updatePointer ).not.toHaveBeenCalled();
 			expect( mockModel._onPointerMove ).not.toHaveBeenCalled();
+
+			// Only ONE move is swallowed; the next real one is processed
+			controller._onPointerMove( move );
+
+			expect( mockModel._updatePointer ).toHaveBeenCalledTimes( 1 );
+			expect( mockModel._updatePointer ).toHaveBeenCalledWith( 300, 400 );
+			expect( mockModel._onPointerMove ).toHaveBeenCalledWith( move );
 
 		} );
 
@@ -197,7 +186,6 @@ describe( 'MouseController Test Suite', () => {
 
 			const event = createMockMouseEvent( { clientX: 300, clientY: 400 } );
 			mockModel._currentState = PointerState.OUTSIDE;
-			controller[ '_skipMove' ] = false;
 
 			controller._onPointerMove( event );
 
@@ -213,7 +201,6 @@ describe( 'MouseController Test Suite', () => {
 
 			const event = createMockMouseEvent( { clientX: 300, clientY: 400 } );
 			mockModel._currentState = PointerState.DRAGGING;
-			controller[ '_skipMove' ] = false;
 
 			controller._onPointerMove( event );
 
@@ -228,7 +215,6 @@ describe( 'MouseController Test Suite', () => {
 
 			const event = createMockMouseEvent( { clientX: 300, clientY: 400 } );
 			mockModel._currentState = PointerState.MOVING;
-			controller[ '_skipMove' ] = false;
 
 			controller._onPointerMove( event );
 

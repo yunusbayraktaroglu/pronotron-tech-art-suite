@@ -25,12 +25,17 @@
 			"outputs": [ "coverage/**" ],
 			"dependsOn": [ "^build" ]
 		},
+		"test:coverage": {
+			"outputs": [ "coverage/**" ],
+			"dependsOn": [ "^build" ]
+		},
 		"test:watch": {
     		"cache": false,
     		"persistent": true
     	},
-		"lint": {
-			"dependsOn": [ "^lint" ]
+		"lint": {},
+		"typecheck": {
+			"dependsOn": [ "^build" ]
 		},
 		"docs": {},
 		"clean": {

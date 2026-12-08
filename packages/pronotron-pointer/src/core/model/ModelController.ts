@@ -1,5 +1,5 @@
-import { PointerState, PointerBase, BaseSettings } from "../interaction/PointerBase";
-import { PointerHoldable, HoldableSettings } from "../interaction/PointerHoldable";
+import { type BaseSettings, PointerState, PointerBase } from "../interaction/PointerBase";
+import { type HoldableSettings, PointerHoldable } from "../interaction/PointerHoldable";
 
 /**
  * Common methods between models

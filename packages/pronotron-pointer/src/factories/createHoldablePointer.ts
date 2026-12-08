@@ -1,5 +1,5 @@
 import { isTouchDevice } from "@pronotron/utils";
-import { PointerHoldable, PointerHoldableDependencies } from "../core/interaction/PointerHoldable";
+import { type PointerHoldableDependencies, PointerHoldable } from "../core/interaction/PointerHoldable";
 import { MouseController } from "../core/input/Mouse";
 import { TouchController } from "../core/input/Touch";
 
