@@ -96,7 +96,7 @@ const nodeID = pronotronIO.addNode({
 
 [npm]: https://img.shields.io/npm/v/@pronotron/io
 [npm-url]: https://www.npmjs.com/package/@pronotron/io
-[build-size]: https://img.shields.io/bundlephobia/minzip/@pronotron/io
-[build-size-url]: https://bundlephobia.com/result?p=@pronotron/io
+[build-size]: https://img.shields.io/bundlejs/size/@pronotron/io?format=minzip
+[build-size-url]: https://bundlejs.com/?q=@pronotron/io
 [codecov-io]: https://codecov.io/gh/yunusbayraktaroglu/pronotron-tech-art-suite/branch/main/graph/badge.svg?flag=pronotron-io&precision=1
 [codecov-url-io]: https://app.codecov.io/gh/yunusbayraktaroglu/pronotron-tech-art-suite?flags%5B0%5D=pronotron-io
