@@ -15,6 +15,7 @@
 		"verbatimModuleSyntax": true,
 		"noImplicitOverride": true,
 		"noFallthroughCasesInSwitch": true,
-		"skipLibCheck": true
+		"skipLibCheck": true,
+		"esModuleInterop": true
 	}
 }
