@@ -1,13 +1,22 @@
-import { ModelController } from "../model/ModelController";
+import type { PointerInput } from "../model/PointerController";
+import type { PointerBase } from "../interaction/PointerBase";
 import { PointerState } from "../interaction/PointerBase";
+import type { PointerHoldable } from "../interaction/PointerHoldable";
 
 /**
  * MouseController
  *
- * Handles mouse-based pointer interactions.
+ * Input adapter for mouse-based pointer interactions.
+ * Created by {@link PointerController} on each start.
  */
-export class MouseController extends ModelController
+export class MouseController implements PointerInput
 {
+	/**
+	 * The pointer model that receives the translated events.
+	 * @internal
+	 */
+	private readonly _model: PointerBase | PointerHoldable;
+
 	/**
 	 * Prevents the extra `pointermove` event that the browser fires
 	 * immediately after `pointerup`. Used only for mouse input.
@@ -17,13 +26,20 @@ export class MouseController extends ModelController
 	private _skipMove = false;
 
 	/**
+	 * @param model The pointer model to be driven by mouse events.
+	 */
+	constructor( model: PointerBase | PointerHoldable )
+	{
+		this._model = model;
+	}
+
+	/**
 	 * Starts listening for mouse-related pointer events.
 	 * Must be called before interaction can be tracked.
 	 * 
-	 * @abstract
 	 * @internal
 	 */
-	protected _startEvents(): void
+	_startEvents(): void
 	{
 		this._model._addEventListeners(
 			[ "pointerdown", this._onPointerStart ],
@@ -37,10 +53,9 @@ export class MouseController extends ModelController
 	 * Stops and removes all registered mouse event listeners.
 	 * Should be called during cleanup or disposal.
 	 * 
-	 * @abstract
 	 * @internal
 	 */
-	protected _stopEvents(): void
+	_stopEvents(): void
 	{
 		this._model._removeEventListeners(
 			[ "pointerdown", this._onPointerStart ],
@@ -60,7 +75,6 @@ export class MouseController extends ModelController
 	 * @param event - Native mouse event
 	 * @returns The pointer’s x and y position in client coordinates
 	 * 
-	 * @abstract
 	 * @internal
 	 */
 	protected _getPointerPosition( event: MouseEvent ): { x: number; y: number }

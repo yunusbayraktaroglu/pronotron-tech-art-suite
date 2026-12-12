@@ -1,20 +1,35 @@
-import { ModelController } from "../model/ModelController";
+import type { PointerInput } from "../model/PointerController";
+import type { PointerBase } from "../interaction/PointerBase";
+import type { PointerHoldable } from "../interaction/PointerHoldable";
 
 /**
  * TouchController
  *
  * Handles touch-based pointer.
  */
-export class TouchController extends ModelController
+export class TouchController implements PointerInput
 {
+	/**
+	 * The pointer model that receives the translated events.
+	 * @internal
+	 */
+	private readonly _model: PointerBase | PointerHoldable;
+
+	/**
+	 * @param model The pointer model to be driven by touch events.
+	 */
+	constructor( model: PointerBase | PointerHoldable )
+	{
+		this._model = model;
+	}
+
 	/**
 	 * Starts listening for touch events.
 	 * Must be called before interaction can be tracked.
 	 * 
-	 * @abstract
 	 * @internal
 	 */
-	protected _startEvents()
+	_startEvents()
 	{
 		this._model._addEventListeners(
 			[ "touchstart", this._onPointerStart ],
@@ -25,10 +40,9 @@ export class TouchController extends ModelController
 	 * Stops and removes all registered touch event listeners.
 	 * Should be called during cleanup or disposal.
 	 * 
-	 * @abstract
 	 * @internal
 	 */
-	protected _stopEvents()
+	_stopEvents()
 	{
 		this._model._removeEventListeners(
 			[ "touchstart", this._onPointerStart ],
@@ -43,7 +57,6 @@ export class TouchController extends ModelController
 	 * @param event - Native touch event
 	 * @returns The pointer’s x and y position in client coordinates, based on the first active touch
 	 *
-	 * @abstract
 	 * @internal
 	 */
 	protected _getPointerPosition( event: TouchEvent ): { x: number; y: number }

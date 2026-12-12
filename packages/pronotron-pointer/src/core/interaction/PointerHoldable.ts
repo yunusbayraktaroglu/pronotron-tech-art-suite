@@ -94,6 +94,20 @@ export class PointerHoldable extends PointerBase<"hold" | "holdend">
 	}
 	
 	/**
+	 * Extends the base reset by cancelling the hold timer and releasing the hold state.
+	 *
+	 * @internal
+	 */
+	override _reset(): void
+	{
+		super._reset();
+		
+		this._cancelAnimation( "HOLD" );
+		this._holdedElement = null;
+		this._canHold = false;
+	}
+
+	/**
 	 * Updates settings of the pointer controller
 	 * @param settings 
 	 * @internal
@@ -195,6 +209,9 @@ export class PointerHoldable extends PointerBase<"hold" | "holdend">
 	{
 		this._canHold = false;
 
+		// A released pointer must not turn into a hold later
+		this._cancelAnimation( "HOLD" );
+
 		/**
 		 * To be safely release holded element, 
 		 * Eg: if the screen becomes inactive while an element is holded
@@ -233,9 +250,10 @@ export class PointerHoldable extends PointerBase<"hold" | "holdend">
 			holdTarget: event.target as HTMLElement
 		};
 		
-		this._dispatchCustomEvent( "hold", holdEvent );
-
+		// Set before dispatching, a listener may call stopEvents()
 		this._holdedElement = event.target as HTMLElement;
+
+		this._dispatchCustomEvent( "hold", holdEvent );
 	}
 
 	/**
