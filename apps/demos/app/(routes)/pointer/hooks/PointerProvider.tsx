@@ -1,10 +1,15 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { createBasePointer, createHoldablePointer, HoldEventDetail, ReleaseEventDetail, TapEventDetail } from "@pronotron/pointer";
+import { 
+	type HoldEventDetail, 
+	type ReleaseEventDetail,
+	type TapEventDetail,
+	PointerController,
+	PointerBase,
+	PointerHoldable,
+} from "@pronotron/pointer";
 import { PronotronAnimator, PronotronClock, isTouchDevice } from "@pronotron/utils";
-
-type PointerController = ReturnType<typeof createBasePointer> | ReturnType<typeof createHoldablePointer>;
 
 export const defaultPointerSettings = {
 	tapThreshold: 0.25,
@@ -27,7 +32,7 @@ export const usePointerContext = () => {
 	return context;
 };
 
-export function PronotronPointerProvider({ children }: { children: React.ReactNode })
+export function PronotronPointerProvider( { children }: { children: React.ReactNode } )
 {
 	const clock = useRef( new PronotronClock() );
 	const animator = useRef( new PronotronAnimator( clock.current ) );
@@ -46,29 +51,22 @@ export function PronotronPointerProvider({ children }: { children: React.ReactNo
 		 * createHoldablePointer( settings, "mouse" | "touch" );
 		 * createBasePointer( settings, "mouse" | "touch" );
 		 */
-		const POINTER_CONTROLLER = createHoldablePointer( {
+		const POINTER_CONTROLLER = new PointerController( new PointerHoldable( {
 			...defaultPointerSettings,
+			clock: clock.current,
+			animator: animator.current,
+		 	isInteractable: ( node: HTMLElement ) => !! node.closest( "a, button, .holdable" ),
+		 	isHoldable: ( node: HTMLElement ) => !! node.dataset.holded
+		} ) );
+
+		POINTER_CONTROLLER.startEvents( { 
+			target: window.document.body,
 			// Start at screen center
 			startPosition: {
 				x: window.innerWidth / 2,
 				y: window.innerHeight / 2,
 			},
-			target: window.document.body,
-			animator: animator.current,
-			clock: clock.current,
-			isInteractable: ( target: HTMLElement ) => {
-				// If target inside an <a>, <button> or .holdable return true
-				if ( target.closest( "a" ) || target.closest( "button" ) || target.closest( ".holdable" ) ){
-					return true;
-				}
-				return false;
-			},
-			isHoldable: ( target: HTMLElement ) => {
-				return target.dataset.holded ? true : false;
-			},
 		} );
-
-		POINTER_CONTROLLER.startEvents();
 
 		let animationFrameId = 0;
 
@@ -134,7 +132,7 @@ export function PronotronPointerProvider({ children }: { children: React.ReactNo
 			console.log( "HOLD-END", event );
 		};
 		const tapHandler = ( event: CustomEvent<TapEventDetail> ) => {
-			//console.log( "TAP", event.detail.tapTarget, event.detail.position );
+			// console.log( "TAP", event.detail.tapTarget, event.detail.position );
 		};
 
 		window.document.body.addEventListener( "hold", holdHandler as EventListener );
