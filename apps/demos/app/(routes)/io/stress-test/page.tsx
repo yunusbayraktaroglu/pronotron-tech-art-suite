@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { IOVerticalOptions } from '@pronotron/io';
+import type { IOVerticalOptions } from '@pronotron/io';
 import { useForm } from "@/hooks/useForm";
 
 import { IODispatcher } from "../components/IODispatcher";

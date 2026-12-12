@@ -1,4 +1,4 @@
-import { useState, useCallback, ChangeEvent } from "react";
+import { useState, useCallback, type ChangeEvent } from "react";
 
 // The generic type T will represent the shape of your form state
 interface UseFormResult<T>

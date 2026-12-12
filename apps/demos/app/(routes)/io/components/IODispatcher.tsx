@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import { IOVerticalOptions } from '@pronotron/io';
+import type { IOVerticalOptions } from '@pronotron/io';
 import { usePronotronIOContext } from "../hooks/PronotronIOProvider";
 
 /**
