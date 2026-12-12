@@ -49,7 +49,6 @@ describe( 'PointerHoldable Test Suite', () => {
 		mockAnimator = new PronotronAnimator( mockClock );
 		
 		pointerHoldable = new PointerHoldable( {
-			target: mockTarget,
 			animator: mockAnimator,
 			clock: mockClock,
 			idleThreshold,
@@ -59,6 +58,8 @@ describe( 'PointerHoldable Test Suite', () => {
 			isInteractable,
 			isHoldable,
 		} );
+
+		pointerHoldable._attach( mockTarget );
 
 	} );
 
