@@ -1,24 +1,6 @@
-import type { PointerBase } from '../../src/core/interaction/PointerBase';
-import { PointerState } from '../../src/core/interaction/PointerBase';
+import { PointerState, type PointerBase } from '../../src/core/interaction/PointerBase';
 import type { PointerHoldable } from '../../src/core/interaction/PointerHoldable';
 import { TouchController } from '../../src/core/input/Touch';
-
-// Mock the entire module for PointerBase
-jest.mock( '../../src/core/interaction/PointerBase', () => {
-	const actual = jest.requireActual( '../../src/core/interaction/PointerBase' );
-	return {
-		...actual, // Keep PointerState as it is
-		PointerBase: jest.fn(), // Mock the class
-		BaseSettings: jest.fn(), // Mock the type/interface
-	};
-} );
-
-// Mock the entire module for PointerHoldable
-jest.mock( '../../src/core/interaction/PointerHoldable', () => ( {
-	PointerHoldable: jest.fn(), // Mock the class
-	HoldableSettings: jest.fn(), // Mock the type/interface
-} ) );
-
 
 /**
  * Creates a comprehensive mock of the `_model` (PointerBase or PointerHoldable)
@@ -80,7 +62,7 @@ describe( 'TouchController Test Suite', () => {
 
 		it( 'should add pointer listeners if startEvents() returns true', () => {
 
-			controller.startEvents();
+			controller._startEvents();
 
 			expect( mockModel._addEventListeners ).toHaveBeenCalledTimes( 1 );
 			expect( mockModel._addEventListeners ).toHaveBeenCalledWith(
@@ -89,21 +71,9 @@ describe( 'TouchController Test Suite', () => {
 
 		} );
 
-		it( 'should NOT add listeners if startEvents() returns false', () => {
-
-			controller.startEvents();
-
-			expect( mockModel._addEventListeners ).toHaveBeenCalledTimes( 1 );
-
-			controller.startEvents();
-
-			expect( mockModel._addEventListeners ).toHaveBeenCalledTimes( 1 );
-
-		} );
-
 		it( 'should remove all event listeners on stopEvents', () => {
 
-			controller.stopEvents();
+			controller._stopEvents();
 
 			expect( mockModel._removeEventListeners ).toHaveBeenCalledTimes( 1 );
 			expect( mockModel._removeEventListeners ).toHaveBeenCalledWith(

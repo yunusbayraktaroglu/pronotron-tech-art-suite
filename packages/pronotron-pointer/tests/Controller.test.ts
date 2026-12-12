@@ -1,7 +1,7 @@
 import type { PointerBase } from '../src/core/interaction/PointerBase';
 import { type BaseSettings, PointerState } from '../src/core/interaction/PointerBase';
 import type { PointerHoldable } from '../src/core/interaction/PointerHoldable';
-import { ModelController } from '../src/core/model/ModelController';
+import { PointerController } from '../src/core/model/PointerController';
 
 // Mock the entire module for PointerBase
 jest.mock( '../src/core/interaction/PointerBase', () => {
@@ -24,6 +24,8 @@ jest.mock( '../src/core/interaction/PointerHoldable', () => ( {
  * that our controllers will interact with.
  */
 const createMockModel = () => ( {
+	_attach: jest.fn(),
+	_reset: jest.fn(),
 	_updateSettings: jest.fn(),
 	_addEventListeners: jest.fn(),
 	_removeEventListeners: jest.fn(),
@@ -44,42 +46,37 @@ const createMockModel = () => ( {
 // Define a type for our mock model for better intellisense
 type MockModel = ReturnType<typeof createMockModel>;
 
-/**
- * TestableModelController is a minimal concrete implementation
- * of the abstract ModelController, used for testing its logic in isolation.
- */
-class TestableModelController extends ModelController
-{
-	// Satisfy the abstract requirement with a mock
-	_startEvents = jest.fn();
-	_stopEvents = jest.fn();
-	_getPointerPosition = jest.fn( () => ( { x: 0, y: 0 } ) );
-}
-
 // --- Test Suites ---
 describe( 'ModelController Test Suite', () => {
 
 	let mockModel: MockModel;
-	let controller: TestableModelController;
+	let controller: PointerController;
+
+	const target = { target: document.body };
 
 	beforeEach( () => {
 
 		// Reset mocks before each test
 		mockModel = createMockModel();
 
-		controller = new TestableModelController(
+		controller = new PointerController(
 			mockModel as unknown as PointerBase | PointerHoldable,
 		);
 
+	} );
+
+	// Restores spies even if a test fails midway
+	afterEach( () => {
+		jest.restoreAllMocks();
 	} );
 
 	describe( 'Initialization and State Check', () => {
 
 		it( 'startEvents() registers listeners once and leaves the model in "IDLE"', () => {
 
-			expect( controller.startEvents() ).toBe( true );
+			expect( controller.startEvents( target ) ).toBe( true );
 
-			expect( controller._startEvents ).toHaveBeenCalledTimes( 1 );
+			expect( mockModel._addEventListeners ).toHaveBeenCalledTimes( 1 );
 			expect( mockModel.pointerTarget ).toBe( null );
 			expect( controller.getState() ).toBe( 'IDLE' );
 
@@ -90,29 +87,25 @@ describe( 'ModelController Test Suite', () => {
 			// Spy on console.warn to ensure it's called
 			const consoleWarnSpy = jest.spyOn( console, 'warn' ).mockImplementation( () => {} );
 
-			expect( controller.startEvents() ).toBe( true );
-			expect( controller.startEvents() ).toBe( false );
+			expect( controller.startEvents( target ) ).toBe( true );
+			expect( controller.startEvents( target ) ).toBe( false );
 
 			// The second call must not attach listeners again
-			expect( controller._startEvents ).toHaveBeenCalledTimes( 1 );
+			expect( mockModel._addEventListeners ).toHaveBeenCalledTimes( 1 );
 			expect( consoleWarnSpy ).toHaveBeenCalledWith( "PronotronPointer: Already started." );
 
 			consoleWarnSpy.mockRestore();
 
 		} );
 
-		it( 'stopEvents() resets the model state', () => {
+		it( 'stopEvents() should reset the model only if started', () => {
 
-			// Dirty the model first. The old test asserted values that were already the defaults
-			mockModel._currentState = PointerState.MOVING;
-			mockModel.pointerTarget = document.createElement( 'div' );
-
-			controller.startEvents();
 			controller.stopEvents();
+			expect( mockModel._reset ).not.toHaveBeenCalled();
 
-			expect( controller._stopEvents ).toHaveBeenCalledTimes( 1 );
-			expect( controller.getState() ).toBe( 'IDLE' );
-			expect( mockModel.pointerTarget ).toBe( null );
+			controller.startEvents( { target: document.body } );
+			controller.stopEvents();
+			expect( mockModel._reset ).toHaveBeenCalledTimes( 1 );
 
 		} );
 
@@ -120,9 +113,9 @@ describe( 'ModelController Test Suite', () => {
 
 			const consoleWarnSpy = jest.spyOn( console, 'warn' ).mockImplementation( () => {} );
 
-			expect( controller.startEvents() ).toBe( true );
+			expect( controller.startEvents( target ) ).toBe( true );
 			controller.stopEvents();
-			expect( controller.startEvents() ).toBe( true );
+			expect( controller.startEvents( target ) ).toBe( true );
 
 			expect( consoleWarnSpy ).not.toHaveBeenCalled();
 			consoleWarnSpy.mockRestore();

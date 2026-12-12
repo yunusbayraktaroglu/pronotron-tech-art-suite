@@ -1,9 +1,15 @@
 /**
  * Touch screen detection
+ *
+ * @returns false in environments without a DOM (e.g. SSR).
  * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Browser_detection_using_the_user_agent
  */
 export function isTouchDevice(): boolean
 {
+	if ( typeof window === "undefined" ){ 
+		return false;
+	}
+
 	let hasTouchScreen = false;
 
 	if ( "maxTouchPoints" in navigator ){
@@ -16,7 +22,7 @@ export function isTouchDevice(): boolean
 
 	} else {
 
-		const mQ = matchMedia && matchMedia( "(pointer:coarse)" );
+		const mQ = typeof matchMedia === "function" && matchMedia( "(pointer:coarse)" );
 
 		if ( mQ && mQ.media === "(pointer:coarse)" ){
 

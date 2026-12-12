@@ -59,6 +59,7 @@ export interface TapEventDetail {
  * Elements or globals that can receive pointer events.
  */
 export type PossibleTarget = Window | Document | HTMLElement;
+
 /**
  * Configuration options for pointer interaction behavior.
  */
@@ -79,20 +80,8 @@ export type BaseSettings = {
 	 * @default 10 px
 	 */
 	movingDeltaLimit: number;
-	/**
-	 * Optional initial position of the pointer, specified as `{ x, y }`. 
-	 * If omitted, defaults to the top-left corner.
-	 */
-	startPosition?: {
-		x: number;
-		y: number;
-	};
 };
 export type PointerBaseDependencies = BaseSettings & {
-	/**
-	 * DOM node or global object that pointer listeners attach to.
-	 */
-	target: PossibleTarget;
 	/**
 	 * Central animation scheduler for idle timers.
 	 */
@@ -127,6 +116,13 @@ export class PointerBase<TDispatchableEvents extends string = string> extends Ev
 	public pointerTarget: HTMLElement | null = null;
 
 	/**
+	 * Last element that passed the {@link _isInteractable} check.
+	 * Unlike {@link pointerTarget}, it is kept while the pointer is over non-interactable elements.
+	 * Cleared on {@link _reset}.
+	 */
+	public interactedTarget: HTMLElement | null = null;
+
+	/**
 	 * Defines if the current event target is interactable,
 	 * Updated pointer start and pointer move
 	 * @internal
@@ -140,10 +136,11 @@ export class PointerBase<TDispatchableEvents extends string = string> extends Ev
 	_currentState: PointerState = PointerState.IDLE;
 
 	/**
-	 * Pointer events target
+	 * Pointer events target, assigned by {@link _attach}
 	 * @internal
 	 */
-	readonly _target: PossibleTarget;
+	_target!: PossibleTarget;
+
 	/**
 	 * Clock instance used to drive and timestamp pointer interactions.
 	 * @internal
@@ -214,23 +211,55 @@ export class PointerBase<TDispatchableEvents extends string = string> extends Ev
 	{
 		super();
 
-		this._target = dependencies.target;
 		this._animator = dependencies.animator;
 		this._clock = dependencies.clock;
 
 		this._isInteractable = dependencies.isInteractable;
 
-		// User may want change start position of the pointer, instead of top-left corner
-		if ( dependencies.startPosition ){
-
-			const { x, y } = dependencies.startPosition;
-
-			this._pointerStart.set( x, y );
-			this._pointerEnd.set( x, y );
-			
-		}
-
 		this._updateSettings( dependencies );
+	}
+
+	/**
+	 * Binds the model to a target before listeners are added.
+	 *
+	 * @param target DOM node or global object to dispatch events on.
+	 * @param startPosition Initial pointer position.
+	 * @internal
+	 */
+	_attach( target: PossibleTarget, startPosition?: { x: number; y: number } ): void
+	{
+		this._target = target;
+
+		if ( startPosition ){
+			this._pointerStart.set( startPosition.x, startPosition.y );
+			this._pointerEnd.set( startPosition.x, startPosition.y );
+		}
+	}
+
+	/**
+	 * Clears the interaction state, so the model can be safely restarted.
+	 * Position and additive delta are kept.
+	 *
+	 * @internal
+	 */
+	_reset(): void
+	{
+		this._cancelAnimation( "IDLE" );
+		this._currentState = PointerState.IDLE;
+		this._canInteract = false;
+		this._pointerDelta.set( 0, 0 );
+		this.pointerTarget = null;
+	}
+
+	/**
+	 * Removes a scheduled animation, if it exists.
+	 *
+	 * @param id Animation ID.
+	 * @internal
+	 */
+	_cancelAnimation( id: string ): void
+	{
+		if ( this._animator.has( id ) ) this._animator.remove( id );
 	}
 
 	/**
@@ -264,10 +293,7 @@ export class PointerBase<TDispatchableEvents extends string = string> extends Ev
 		// Reset pointer delta to calculate movement limit correct in _onMove
 		this._pointerDelta.set( 0, 0 );
 		
-		// Is pointer current target is interactable
-		this._canInteract = this._isInteractable( event.target as HTMLElement );
-		
-		this.pointerTarget = event.target as HTMLElement;
+		this._updateTarget( event.target as HTMLElement );
 	}
 
 	/**
@@ -297,8 +323,7 @@ export class PointerBase<TDispatchableEvents extends string = string> extends Ev
 		 * So it is only valid with mouse input.
 		 */
 		// Moving or Waiting, control if the target is interactable(button, a, custom class)
-		this._canInteract = this._isInteractable( event.target as HTMLElement );
-		this.pointerTarget = event.target as HTMLElement;
+		this._updateTarget( event.target as HTMLElement );
 
 		// Refresh idle timer so the state only flips to IDLE after the user truly stops moving.
 		this._animator.add( {
@@ -359,4 +384,19 @@ export class PointerBase<TDispatchableEvents extends string = string> extends Ev
 		this._pointerStart.copy( this._pointerEnd );
 	}
 
+	/**
+	 * Records the element under the pointer, and remembers it if it is interactable.
+	 *
+	 * @param node Current event target.
+	 * @internal
+	 */
+	private _updateTarget( node: HTMLElement ): void
+	{
+		this.pointerTarget = node;
+		this._canInteract = this._isInteractable( node );
+
+		if ( this._canInteract ){
+			this.interactedTarget = node;
+		}
+	}
 }

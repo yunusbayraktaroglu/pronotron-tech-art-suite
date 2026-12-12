@@ -1,5 +1,19 @@
 # @pronotron/io
 
+## 2.0.0
+
+### Major Changes
+
+- **Breaking:** `target` and `startPosition` moved to `startEvents()`.
+- **Breaking:** factories removed, use `new PointerController( new PointerBase( settings ) )`.
+- Pointers can now be created without a DOM (SSR).
+- Fixed `hold` firing after the pointer was already released.
+
+### Patch Changes
+
+- Updated dependencies
+  - @pronotron/utils@1.1.2
+
 ## 1.0.3
 
 ### Patch Changes

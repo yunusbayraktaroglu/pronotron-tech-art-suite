@@ -1,5 +1,11 @@
 # @pronotron/utils
 
+## 1.1.2
+
+### Patch Changes
+
+- Fixed `isTouchDevice()` throwing where `window` or `matchMedia` is missing.
+
 ## 1.1.1
 
 ### Patch Changes

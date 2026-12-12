@@ -1,12 +1,21 @@
-// Factory functions
-export { createBasePointer } from "./factories/createBasePointer";
-export { createHoldablePointer } from "./factories/createHoldablePointer";
+export { 
+	type StartOptions,
+	type InputType,
+	PointerController,
+} from "./core/model/PointerController";
 
-export type { BaseSettings, PointerBaseDependencies, TapEventDetail } from "./core/interaction/PointerBase";
+export { 
+	type BaseSettings,
+ 	type PointerBaseDependencies, 
+ 	type TapEventDetail,
+	type PossibleTarget,
+	PointerBase,
+} from "./core/interaction/PointerBase";
 
-export type {
-	HoldableSettings,
-	PointerHoldableDependencies,
-	HoldEventDetail,
-	ReleaseEventDetail,
+export { 
+	type HoldableSettings, 
+ 	type PointerHoldableDependencies, 
+ 	type HoldEventDetail, 
+ 	type ReleaseEventDetail,
+	PointerHoldable,
 } from "./core/interaction/PointerHoldable";

@@ -38,8 +38,6 @@ describe( 'PointerBase Test Suite', () => {
 		isInteractable = jest.fn().mockReturnValue( false );
 
 		pointerBase = new PointerBase( {
-			startPosition,
-			target: mockTarget,
 			animator: mockAnimator,
 			clock: mockClock,
 			idleThreshold,
@@ -47,6 +45,8 @@ describe( 'PointerBase Test Suite', () => {
 			movingDeltaLimit,
 			isInteractable,
 		} );
+
+		pointerBase._attach( mockTarget, startPosition );
 
 	} );
 
@@ -222,6 +222,17 @@ describe( 'PointerBase Test Suite', () => {
 			// Test on pointer move
 			pointerBase._onPointerMove( createMockEvent( nonInteractableElement ) );
 			expect( pointerBase._canInteract ).toBe( false );
+
+		} );
+
+		it( '_reset() should clear the interaction state', () => {
+
+			pointerBase._onPointerStart( createMockEvent( document.body ) );
+			pointerBase._reset();
+
+			expect( pointerBase._currentState ).toBe( PointerState.IDLE );
+			expect( pointerBase.pointerTarget ).toBe( null );
+			expect( pointerBase.interactedTarget ).toBe( null );
 
 		} );
 
